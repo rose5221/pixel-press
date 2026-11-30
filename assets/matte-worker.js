@@ -16,9 +16,16 @@ self.onmessage = async (e) => {
 
     const inputs = await pipe.processor(image);
     const out = await pipe.model({ input: inputs.pixel_values });
-    const tensor = out.output || out.pred_masks || Object.values(out)[0];
+    let t = out.output || out.pred_masks || Object.values(out)[0];
 
-    let m = pipe.RawImage.fromTensor(tensor.mul(255).to('uint8'));
+    // 输出通常是 [1,1,H,W]，先压成 [H,W,1]
+    while (t.dims.length > 3) t = t.squeeze(0);
+    if (t.dims.length === 2) t = t.unsqueeze(-1);
+    // 若给的是 logits，先过 sigmoid
+    const mx = t.max().item();
+    if (mx > 1.5 || mx < 0) t = t.sigmoid();
+
+    let m = pipe.RawImage.fromTensor(t.mul(255).to('uint8'));
     if (m.width !== image.width || m.height !== image.height) {
       m = await m.resize(image.width, image.height);
     }
