@@ -22,6 +22,7 @@ export class Capture {
   async start(facing = this.facing) {
     this.stop();
     this.facing = facing;
+    this.mirror = facing === 'user'; // 只有前置才镜像
     const constraints = {
       audio: false,
       video: {
