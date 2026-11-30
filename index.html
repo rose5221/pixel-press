@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#08080A" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>PIXEL PRESS · 像素压印机</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0B0C'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23F0A043'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/style.css" />
+<script src="vendor/konva.min.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <button class="ic" id="btn-back" aria-label="返回">
+      <svg viewBox="0 0 24 24"><path d="M9 5 4 12l5 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="title"><span id="step-no">01</span><i>——</i><span id="step-name">取景</span></div>
+    <button class="ic" id="btn-gallery" aria-label="沉积">
+      <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 15l4.5-4.5L13 15" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="15.5" cy="9.5" r="1.4" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <!-- ================= 01 取景 ================= -->
+  <section class="screen on" data-screen="capture">
+    <div class="seg-tabs" id="cap-tabs">
+      <button class="on" data-mode="photo">照片</button>
+      <button data-mode="burst">连拍</button>
+      <button data-mode="upload">上传</button>
+    </div>
+
+    <div class="vf">
+      <video id="video" playsinline autoplay muted></video>
+      <div class="vf-grid"></div>
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <div class="vf-tag" id="vf-tag">AUTO CUT · ON</div>
+      <div class="vf-status" id="cap-status">点下方圆钮开启摄像头</div>
+    </div>
+
+    <div class="strip" id="cap-strip"></div>
+
+    <div class="cap-bar">
+      <div class="mini-thumb" id="cap-last"></div>
+      <button class="shutter" id="btn-shutter"><span></span></button>
+      <button class="round-ic" id="btn-flip" aria-label="切换镜头">
+        <svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 13-2.4M20 15a8 8 0 0 1-13 2.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M17 3v4h-4M7 21v-4h4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+    <div class="cap-note" id="cap-note">长按连拍 · 上滑变焦</div>
+
+    <div class="sheet slim">
+      <div class="row">
+        <button class="primary" id="btn-cam-start">开启摄像头</button>
+        <label class="ghost file-btn">上传照片<input type="file" id="file-capture" accept="image/*" hidden /></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 剥离 ================= -->
+  <section class="screen" data-screen="matte">
+    <div class="canvas-area">
+      <canvas id="matte-canvas"></canvas>
+      <div class="float-tip" id="matte-status">边缘待定 · 轻点补笔</div>
+    </div>
+
+    <div class="sheet">
+      <div class="tool-grid">
+        <button class="tool" id="btn-auto">
+          <svg viewBox="0 0 24 24"><path d="M5 19l4-4M14 5l5 5-9 9H5v-5z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16 3l.8 2.2L19 6l-2.2.8L16 9l-.8-2.2L13 6l2.2-.8z" fill="currentColor"/></svg>
+          <span>自动</span>
+        </button>
+        <button class="tool on" data-tool="brush">
+          <svg viewBox="0 0 24 24"><path d="M6 18c0-2 1-4 4-4l8-8 3 3-8 8c-1 3-3 4-5 4z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span>画笔</span>
+        </button>
+        <button class="tool" data-tool="erase">
+          <svg viewBox="0 0 24 24"><rect x="5" y="9" width="13" height="7" rx="2" transform="rotate(-30 11 12)" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 19h16" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span>橡皮</span>
+        </button>
+        <button class="tool" data-tool="wand">
+          <svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span>魔棒</span>
+        </button>
+      </div>
+
+      <div class="row tight">
+        <button class="chip on" data-wand="cut">魔棒扣背景</button>
+        <button class="chip" data-wand="keep">魔棒留物体</button>
+      </div>
+
+      <div class="row-slider">
+        <label>画笔大小</label>
+        <input type="range" id="rng-brush" min="4" max="200" value="44" />
+        <em id="lbl-brush">44</em>
+      </div>
+      <div class="row-slider">
+        <label>羽化</label>
+        <input type="range" id="rng-feather" min="0" max="8" value="2" />
+        <em id="lbl-feather">2</em>
+      </div>
+      <div class="row-slider">
+        <label>容差</label>
+        <input type="range" id="rng-tol" min="2" max="90" value="28" />
+        <em id="lbl-tol">28</em>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="ghost" id="btn-matte-back">重做边缘</button>
+        <button class="primary" id="btn-confirm-cut">送入窑 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 像素窑 ================= -->
+  <section class="screen" data-screen="machine">
+    <div class="canvas-area dark"><canvas id="machine-canvas"></canvas></div>
+
+    <div class="sheet">
+      <div class="chips" id="machine-presets">
+        <button class="chip" data-preset="handheld">掌机</button>
+        <button class="chip" data-preset="print">印刷</button>
+        <button class="chip" data-preset="seal">朱印</button>
+        <button class="chip" data-preset="lab">实验</button>
+      </div>
+
+      <div class="row-slider">
+        <label>网格</label>
+        <input type="range" id="rng-cells" min="6" max="96" value="32" />
+        <em id="lbl-cells">32</em>
+      </div>
+
+      <div class="row-select">
+        <label>调色板</label>
+        <select id="sel-palette"></select>
+      </div>
+      <div class="row-slider" id="field-colors">
+        <label>取色数</label>
+        <input type="range" id="rng-colors" min="2" max="16" value="8" />
+        <em id="lbl-colors">8</em>
+      </div>
+      <div class="row-select">
+        <label>抖动</label>
+        <select id="sel-dither">
+          <option value="none">无</option>
+          <option value="bayer4">有序 4×4</option>
+          <option value="bayer8">有序 8×8</option>
+          <option value="fs" selected>误差扩散</option>
+        </select>
+      </div>
+      <div class="row-select">
+        <label>描边</label>
+        <select id="sel-outline">
+          <option value="none">无</option>
+          <option value="dark">深色</option>
+          <option value="light">浅色</option>
+        </select>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="ghost" id="btn-machine-back">回剥离</button>
+        <button class="primary" id="btn-machine-apply">压印入墙 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 展墙 / 05 排字 ================= -->
+  <section class="screen" data-screen="board">
+    <div class="canvas-area">
+      <div id="board-host"></div>
+      <div class="board-tools">
+        <button class="tool-mini" id="btn-center" title="居中">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button class="tool-mini" id="btn-dup" title="复制">
+          <svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 15V6a1 1 0 0 1 1-1h9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button class="tool-mini" id="btn-flip" title="翻转">
+          <svg viewBox="0 0 24 24"><path d="M12 4v16" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3"/><path d="M9 7 4 12l5 5zM15 7l5 5-5 5z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button class="tool-mini" id="btn-raise" title="置顶">
+          <svg viewBox="0 0 24 24"><path d="M12 19V6M12 6l-5 5M12 6l5 5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button class="tool-mini" id="btn-del" title="删除">
+          <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+      </div>
+      <div class="stamp-ghost" id="stamp-ghost"></div>
+    </div>
+
+    <div class="strip" id="drawer-items"></div>
+
+    <div class="sheet" id="sheet-board">
+      <div class="seg-tabs small" id="board-tabs">
+        <button class="on" data-tab="sub">底板</button>
+        <button data-tab="look">质感</button>
+        <button data-tab="layout">布局</button>
+      </div>
+
+      <div class="tab-pane" data-pane="sub">
+        <div class="sub-strip" id="sub-grid"></div>
+        <div class="row-slider">
+          <label>纸纹</label>
+          <input type="range" id="rng-tex" min="0" max="100" value="100" />
+          <em id="lbl-tex">100</em>
+        </div>
+        <div class="row wrap">
+          <input type="color" id="inp-sub-color" value="#F4EEE2" />
+          <button class="ghost sm" id="btn-regen-sub">换一张纹理</button>
+          <label class="ghost sm file-btn">上传底板<input type="file" id="file-sub" accept="image/*" hidden /></label>
+          <button class="ghost sm" id="btn-crop-sub">裁边</button>
+        </div>
+      </div>
+
+      <div class="tab-pane hidden" data-pane="look">
+        <div class="row-slider">
+          <label>不透明度</label>
+          <input type="range" id="rng-op" min="10" max="100" value="100" />
+          <em id="lbl-op">100</em>
+        </div>
+        <div class="row wrap">
+          <button class="ghost sm" id="btn-lower">降一层</button>
+          <button class="ghost sm" id="btn-reset-item">复位变换</button>
+        </div>
+        <p class="hint-text">整张画面的质感（颗粒 / 晕光 / 暗角）在「06 显影」处理。</p>
+      </div>
+
+      <div class="tab-pane hidden" data-pane="layout">
+        <div class="row wrap">
+          <button class="chip" data-aspect="3:4">3:4</button>
+          <button class="chip" data-aspect="4:5">4:5</button>
+          <button class="chip" data-aspect="1:1">1:1</button>
+          <button class="chip" data-aspect="9:16">9:16</button>
+          <button class="chip" data-aspect="4:3">4:3</button>
+        </div>
+        <div class="row wrap">
+          <button class="ghost sm" id="btn-board-undo">撤销</button>
+          <button class="ghost sm" id="btn-board-save">存为工程</button>
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="ghost" id="btn-standby">暂存</button>
+        <button class="primary" id="btn-produce">产出</button>
+      </div>
+    </div>
+
+    <div class="sheet hidden" id="sheet-typo">
+      <div class="style-strip" id="style-strip">
+        <button class="style on" data-mode="ink"><i>ink</i><span>拓印</span></button>
+        <button class="style" data-mode="frag"><i>frag</i><span>碎裂</span></button>
+        <button class="style" data-mode="dot"><i>dot</i><span>点阵</span></button>
+        <button class="style" data-mode="dry"><i>dry</i><span>枯笔</span></button>
+        <button class="style" data-mode="neg"><i>neg</i><span>负形</span></button>
+      </div>
+
+      <div class="row input-row">
+        <input id="inp-stamp" maxlength="8" placeholder="输入要压的字" value="山海" />
+        <button class="ghost sm" id="btn-stamp-shuffle">换笔触</button>
+      </div>
+
+      <div class="row-slider">
+        <label>抽象</label>
+        <input type="range" id="rng-rough" min="0" max="100" value="60" />
+        <em id="lbl-rough">60</em>
+      </div>
+      <div class="row-slider">
+        <label>字号</label>
+        <input type="range" id="rng-stamp-size" min="10" max="100" value="46" />
+        <em id="lbl-stamp-size">46</em>
+      </div>
+
+      <div class="char-grid" id="char-grid"></div>
+
+      <div class="sheet-actions">
+        <button class="ghost" id="btn-typo-back">撤销</button>
+        <button class="primary" id="btn-stamp-place">落纸 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 06 显影 ================= -->
+  <section class="screen" data-screen="export">
+    <div class="canvas-area dark">
+      <canvas id="export-canvas"></canvas>
+      <div class="badge" id="export-badge">ILFORD · +0</div>
+    </div>
+
+    <div class="sheet">
+      <div class="filter-strip" id="filter-strip"></div>
+      <div class="row-slider">
+        <label>强度</label>
+        <input type="range" id="rng-strength" min="0" max="100" value="70" />
+        <em id="lbl-strength">70</em>
+      </div>
+      <div class="row wrap" id="extras">
+        <button class="chip on" data-extra="grain">颗粒</button>
+        <button class="chip" data-extra="glow">晕光</button>
+        <button class="chip on" data-extra="vignette">暗角</button>
+      </div>
+      <div class="row-select">
+        <label>画幅</label>
+        <select id="sel-size">
+          <option value="square">1:1 · 2160</option>
+          <option value="p45" selected>4:5 · 2160</option>
+          <option value="a4">A4 · 2480</option>
+          <option value="a3">A3 · 3508</option>
+          <option value="screen">屏幕 · 1600</option>
+        </select>
+      </div>
+      <div class="sheet-actions">
+        <button class="ghost" id="btn-compare">对比</button>
+        <button class="primary" id="btn-deliver">产出 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 07 沉积 ================= -->
+  <section class="screen" data-screen="library">
+    <div class="lib-head">
+      <div>
+        <h1>沉积</h1>
+        <p id="lib-count">0 层 · 进行中 0</p>
+      </div>
+      <button class="round-ic" id="btn-new">+</button>
+    </div>
+    <div class="lib-tabs">
+      <button class="on" data-lib="works">作品</button>
+      <button data-lib="projects">层积</button>
+    </div>
+    <div class="lib-list" id="lib-list"></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
