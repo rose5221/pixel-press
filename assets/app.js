@@ -104,6 +104,10 @@ function go(step) {
 
   if (step === 'board' || step === 'typo') {
     ensureBoard();
+    if (step === 'board' && !S._boardHinted) {
+      S._boardHinted = true;
+      setTimeout(() => toast('拖动移动 · 双指缩放旋转 · 点空白取消选中'), 260);
+    }
     setTimeout(() => board && board.layout(), 60);
     syncBoardUI();
   }
@@ -411,6 +415,22 @@ function renderDrawer() {
     });
     box.appendChild(b);
   });
+  const strip = $('#cap-strip');
+  if (strip) {
+    strip.innerHTML = '';
+    S.inventory.slice(-6).forEach((item) => {
+      const b = document.createElement('button');
+      b.className = 's-thumb';
+      b.innerHTML = `<img src="${item.thumb}" alt="" />`;
+      b.addEventListener('click', () => {
+        ensureBoard();
+        board.addAsset(item.canvas, { w: 0.42 });
+        go('board');
+      });
+      strip.appendChild(b);
+    });
+  }
+
   const plus = document.createElement('button');
   plus.className = 's-thumb add';
   plus.innerHTML = '<span>+</span>';
@@ -666,7 +686,19 @@ function initTypoUI() {
       roughness: S.typo.rough / 100,
       tracking: 0,
     };
-    const stamp = renderStamp(params, board.boardW, null);
+    let extra = null;
+    if (params.mode === 'neg') {
+      const probe = renderStamp({ ...params, mode: 'ink' }, board.boardW, null);
+      const snap = board.stage.toCanvas({ pixelRatio: 1 });
+      extra = {
+        snapshot: snap,
+        rect: {
+          x: Math.round((board.boardW - probe.width) / 2),
+          y: Math.round((board.boardH - probe.height) / 2),
+        },
+      };
+    }
+    const stamp = renderStamp(params, board.boardW, extra);
     const item = board.addStamp(params, {
       w: clamp(stamp.width / board.boardW, 0.12, 1.2),
       rot: (Math.random() * 8 - 4),
